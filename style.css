@@ -1,0 +1,176 @@
+/* Depth Blur project page.
+   Colours after Kyoichiro Suda's Focus Blur pages (apricot ground, navy
+   text), darkened where needed for contrast. The recurring rule is a depth
+   map strip, black (far) to white (near), with a focus mark that moves
+   section by section, as if pulling focus down the page. */
+
+:root {
+  --paper: #ffdda4;
+  --paper-light: #fff0d4;
+  --ink: #000066;
+  --link: #14518f;
+  --visited: #a8291f;
+  --hover: #b44d00;
+  --rule-ink: #000066;
+  --serif: Georgia, "DejaVu Serif", "Liberation Serif", "Times New Roman", serif;
+  --mono: "DejaVu Sans Mono", "Liberation Mono", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--paper); }
+
+body {
+  margin: 0 auto;
+  max-width: 54rem;
+  padding: 0.6rem 1.4rem 2rem;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.08rem;
+  line-height: 1.55;
+}
+
+a { color: var(--link); }
+a:visited { color: var(--visited); }
+a:hover, a:focus { color: var(--hover); }
+
+code, pre { font-family: var(--mono); font-size: 0.9em; }
+
+/* top bar and footer, a table row in the old page, flex here */
+.topbar, footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.3rem 1.2rem;
+  font-size: 0.95rem;
+}
+.topbar .left a { margin-right: 0.9rem; }
+footer address { font-style: normal; font-size: 0.9rem; }
+
+/* the depth ruler: replaces <hr> */
+hr.ruler {
+  position: relative;
+  height: 9px;
+  margin: 1.6rem 0 1.4rem;
+  border: 1px solid var(--rule-ink);
+  background: linear-gradient(to right, #000 0%, #fff 100%);
+  overflow: visible;
+}
+hr.ruler::after {
+  content: "";
+  position: absolute;
+  left: var(--focus, 50%);
+  top: -7px;
+  width: 0;
+  height: 0;
+  margin-left: -6px;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 7px solid var(--rule-ink);
+}
+hr.ruler::before {
+  content: "";
+  position: absolute;
+  left: var(--focus, 50%);
+  top: -1px;
+  bottom: -1px;
+  width: 2px;
+  margin-left: -1px;
+  background: #e8442c;
+}
+
+/* masthead: image floated right, title and list of contents, as in 2010 */
+.masthead { overflow: hidden; }
+.bokeh-plate {
+  float: right;
+  width: 300px;
+  max-width: 46%;
+  margin: 0.2rem 0 1rem 1.4rem;
+}
+.bokeh-plate svg { display: block; width: 100%; height: auto; border: 1px solid var(--ink); }
+.plate-label { fill: #ffdda4; font: 12px var(--mono); text-anchor: middle; }
+figcaption, .note { font-size: 0.88rem; font-style: italic; }
+
+h1 {
+  margin: 0.6rem 0 0.4rem;
+  font-size: 2.6rem;
+  line-height: 1.1;
+  font-weight: bold;
+  letter-spacing: -0.01em;
+}
+h1 .sub { font-size: 0.5em; font-weight: normal; white-space: nowrap; }
+h2 { font-size: 1.6rem; margin: 0 0 0.7rem; }
+h3 { font-size: 1.2rem; margin: 1.5rem 0 0.5rem; }
+
+.lede { font-size: 1.2rem; margin: 0 0 0.8rem; }
+
+.toc { margin: 0.4rem 0 0; padding-left: 1.4rem; }
+.toc ul { padding-left: 1.4rem; }
+
+.status {
+  padding: 0.5rem 0.8rem;
+  border-left: 4px solid var(--ink);
+  background: var(--paper-light);
+}
+
+pre {
+  margin: 0.6rem 0 1rem 1.6rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--paper-light);
+  border: 1px dashed var(--ink);
+  overflow-x: auto;
+  line-height: 1.45;
+}
+pre.formula { font-size: 1rem; white-space: pre-wrap; }
+
+/* figures drawn in SVG */
+figure { margin: 0.4rem 0 1rem; }
+.plot svg, .slices svg { display: block; width: 100%; max-width: 560px; height: auto; }
+.plot .axis { stroke: var(--ink); stroke-width: 1.5; }
+.plot .grid line { stroke: var(--ink); stroke-opacity: 0.15; }
+.plot .band { fill: #fff0d4; stroke: var(--ink); stroke-dasharray: 3 3; stroke-opacity: 0.6; }
+.plot .curve { fill: none; stroke: #e8442c; stroke-width: 3.5; stroke-linejoin: round; }
+.plot .focus { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 5 3; }
+svg .t { fill: var(--ink); font: 13px var(--serif); }
+svg .t.small { font-size: 12px; font-style: italic; }
+
+.slices .s { stroke: var(--ink); stroke-width: 1.2; }
+.slices .far   { fill: #262626; }
+.slices .mid1  { fill: #5a5a5a; }
+.slices .focus { fill: #8c8c8c; stroke: #e8442c; stroke-width: 3; }
+.slices .mid2  { fill: #bdbdbd; }
+.slices .near  { fill: #f2f2f2; }
+.slices .arrow { stroke: var(--ink); stroke-width: 1.5; }
+
+/* side-by-side pair with captions under, as in the old howto tables */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.pair figure { margin: 0; }
+.pair figcaption { font-style: normal; font-size: 0.95rem; margin-top: 0.3rem; }
+.pair svg { display: block; width: 100%; height: auto; border: 1px solid var(--ink); }
+.note { margin-top: 0; }
+
+dl.steps, dl.changes { margin: 1rem 0; }
+dl.steps dt, dl.changes dt { font-weight: bold; }
+dl.steps dd, dl.changes dd { margin: 0 0 0.6rem 1.6rem; }
+dl.changes { display: grid; grid-template-columns: 4rem 1fr; gap: 0.3rem 0.8rem; }
+dl.changes dt { font-family: var(--mono); font-size: 0.95rem; padding-top: 0.15rem; }
+dl.changes dd { margin: 0 0 0.5rem; }
+
+ol.howto li { margin-bottom: 0.4rem; }
+
+table.settings { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.98rem; }
+table.settings th, table.settings td { text-align: left; vertical-align: top; padding: 0.35rem 0.7rem; border-bottom: 1px solid rgba(0, 0, 102, 0.3); }
+table.settings th { border-bottom: 2px solid var(--ink); }
+table.settings td:first-child { white-space: nowrap; font-weight: bold; }
+
+.note-box { padding: 0.6rem 0.9rem; border: 1px solid var(--ink); background: var(--paper-light); font-size: 0.97rem; }
+
+@media (max-width: 600px) {
+  body { font-size: 1rem; padding: 0.5rem 0.9rem 1.5rem; }
+  .bokeh-plate { float: none; width: 100%; max-width: 100%; margin: 0.6rem 0 0.8rem; }
+  h1 { font-size: 2.1rem; }
+  .pair { grid-template-columns: 1fr; }
+  table.settings td:first-child { white-space: normal; }
+  dl.changes { grid-template-columns: 1fr; }
+  pre { margin-left: 0; }
+}

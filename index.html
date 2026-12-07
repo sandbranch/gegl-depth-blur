@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Depth Blur for GIMP 3: lens blur from a depth map</title>
+<meta name="description" content="Depth Blur, a GEGL filter for GIMP 3: blurs a photo the way a lens does, from a depth map. Near things cover far things, and points of light take the shape of the aperture. The successor to Kyoichiro Suda's Focus Blur plug-in for GIMP 2.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Depth Blur for GIMP 3">
+<meta property="og:description" content="Blur a photo the way a lens does, from a depth map: focus depth, near over far, filling behind, round, polygon and ring bokeh. The successor to Focus Blur for GIMP 2.">
+<meta property="og:url" content="https://sandbranch.github.io/gegl-depth-blur/">
+<meta property="og:image" content="https://sandbranch.github.io/gegl-depth-blur/img/og-depth-blur.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A plot of blur radius against depth: zero at the focus depth, growing in front of it and behind it.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+
+<nav class="topbar">
+  <span class="left">
+    <a href="https://github.com/sandbranch/gegl-depth-blur">Repository</a>
+    <a href="https://github.com/sandbranch/gegl-depth-blur/issues">Issues</a>
+    <a href="https://github.com/sandbranch">sandbranch</a>
+  </span>
+  <span class="right">GIMP 3 &middot; GEGL operation <code>depth:blur</code></span>
+</nav>
+<hr class="ruler" style="--focus: 50%">
+
+<header class="masthead">
+  <figure class="bokeh-plate">
+    <svg viewBox="0 0 300 220" role="img" aria-labelledby="plate-t">
+      <title id="plate-t">Three shapes of out-of-focus light: a disc, a hexagon and a ring.</title>
+      <defs>
+        <radialGradient id="glow" r="0.5">
+          <stop offset="0" stop-color="#ffe9c2" stop-opacity="0.35"/>
+          <stop offset="1" stop-color="#ffe9c2" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="300" height="220" fill="#000066"/>
+      <circle cx="60" cy="70" r="70" fill="url(#glow)"/>
+      <circle cx="240" cy="160" r="80" fill="url(#glow)"/>
+      <circle cx="62" cy="82" r="38" fill="#fff3dc" fill-opacity="0.82"/>
+      <polygon fill="#ffd28a" fill-opacity="0.78" transform="translate(152 112) rotate(15)"
+        points="40,0 20,34.64 -20,34.64 -40,0 -20,-34.64 20,-34.64"/>
+      <circle cx="238" cy="72" r="34" fill="none" stroke="#bfe0ff" stroke-opacity="0.85" stroke-width="11"/>
+      <circle cx="106" cy="178" r="16" fill="#fff3dc" fill-opacity="0.55"/>
+      <polygon fill="#ffd28a" fill-opacity="0.45" transform="translate(228 170) rotate(15)"
+        points="18,0 9,15.59 -9,15.59 -18,0 -9,-15.59 9,-15.59"/>
+      <circle cx="30" cy="190" r="9" fill="none" stroke="#bfe0ff" stroke-opacity="0.6" stroke-width="3"/>
+      <text x="62" y="140" class="plate-label">circle</text>
+      <text x="152" y="172" class="plate-label">polygon</text>
+      <text x="238" y="128" class="plate-label">ring</text>
+    </svg>
+    <figcaption>Bokeh shapes the filter offers (drawing).</figcaption>
+  </figure>
+
+  <h1>Depth Blur <span class="sub">for GIMP 3</span></h1>
+  <p class="lede">A filter that blurs a photo the way a lens does, from a depth
+  map, for a shallow depth of field.</p>
+  <ul class="toc">
+    <li><a href="#description">Description</a></li>
+    <li><a href="#model">How the blur grows</a></li>
+    <li><a href="#precedence">Near over far</a></li>
+    <li><a href="#usage">Usage</a></li>
+    <li><a href="#download">Download</a>
+      <ul>
+        <li><a href="#install">Build and install</a></li>
+        <li><a href="#tests">Tests</a></li>
+      </ul>
+    </li>
+    <li><a href="#history">History and credits</a></li>
+    <li><a href="#references">References</a></li>
+  </ul>
+</header>
+
+<main>
+
+<hr class="ruler" style="--focus: 62%">
+<section id="description">
+<h2>Description</h2>
+
+<p>What is at the focus depth stays sharp, the blur grows in front of it
+and behind it, near things cover far things, and out-of-focus points of
+light take the shape of the aperture: a circle, a polygon with 3 to 12
+blades, or the ring of a mirror lens.</p>
+
+<p>It is the successor to the <strong>Focus Blur</strong> plug-in for GIMP 2
+by Kyoichiro Suda, which never reached GIMP 3, and follows its model. It
+has a new name because GIMP has had a built-in filter called Focus Blur
+since 2.10.20, which is a different filter: it blurs around a point or
+shape you place, without a depth map.</p>
+
+<p class="status"><b>Status:</b> first working version. It works on the
+command line and inside GIMP; the next steps are in the
+<a href="https://github.com/sandbranch/gegl-depth-blur/blob/main/PLAN.md">plan</a>.</p>
+</section>
+
+<hr class="ruler" style="--focus: 74%">
+<section id="model">
+<h2>How the blur grows</h2>
+
+<figure class="plot">
+<svg viewBox="0 0 520 270" role="img" aria-labelledby="plot-t plot-d">
+  <title id="plot-t">Blur radius against depth</title>
+  <desc id="plot-d">The radius is zero within the sharp range around the focus depth and grows in a straight line in front of it and behind it.</desc>
+  <defs>
+    <linearGradient id="depthgrad" x1="0" x2="1">
+      <stop offset="0" stop-color="#000"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+  </defs>
+  <g class="grid">
+    <line x1="50" y1="40" x2="490" y2="40"/>
+    <line x1="50" y1="100" x2="490" y2="100"/>
+    <line x1="50" y1="160" x2="490" y2="160"/>
+  </g>
+  <rect x="270" y="20" width="88" height="200" class="band"/>
+  <line x1="50" y1="220" x2="490" y2="220" class="axis"/>
+  <line x1="50" y1="20" x2="50" y2="220" class="axis"/>
+  <polyline points="50,40 270,220 358,220 490,112" class="curve"/>
+  <line x1="314" y1="20" x2="314" y2="190" class="focus"/>
+  <rect x="50" y="232" width="440" height="12" fill="url(#depthgrad)" stroke="#000066" stroke-width="1"/>
+  <text x="50" y="262" class="t">0 black: far</text>
+  <text x="490" y="262" class="t" text-anchor="end">1 white: near</text>
+  <text x="314" y="14" class="t" text-anchor="middle">focus depth</text>
+  <text x="314" y="210" class="t small" text-anchor="middle">sharp range</text>
+  <text class="t" text-anchor="middle" transform="translate(36 120) rotate(-90)">blur radius</text>
+  <text x="140" y="92" class="t small">behind the focus</text>
+  <text x="488" y="92" class="t small" text-anchor="end">in front</text>
+</svg>
+<figcaption>Drawn from the formula below, focus depth 0.6, sharp range 0.1.</figcaption>
+</figure>
+
+<p>As in Focus Blur, the blur radius of a pixel is proportional to its
+distance in depth from the focus depth:</p>
+
+<pre class="formula">radius = blur_radius &times; max(0, |depth &minus; focus| &minus; sharp_range)</pre>
+
+<p>This is the physics of a thin lens when the depth map holds inverse
+distance (disparity), which is what many depth estimation tools produce
+(MiDaS, for one, predicts relative inverse depth): the circle of confusion
+grows linearly with the difference in inverse distance from the focused
+plane.</p>
+
+<p>The filter works in linear light. The depth map is read as stored,
+since it holds values, not light.</p>
+</section>
+
+<hr class="ruler" style="--focus: 58%">
+<section id="precedence">
+<h2>Near over far</h2>
+
+<p>GEGL already has blurs driven by a mask (Variable Blur, Lens Blur with a
+mask), but there every pixel spreads by its own radius, whatever its
+depth. Focus Blur did more, and so does Depth Blur:</p>
+
+<div class="pair">
+<figure>
+  <svg viewBox="0 0 240 150" role="img" aria-labelledby="halo-t">
+    <title id="halo-t">Diagram: a blurred background spreading over the edge of a sharp subject.</title>
+    <defs>
+      <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+    </defs>
+    <rect width="240" height="150" fill="#d9e3ee"/>
+    <g filter="url(#soft)">
+      <rect x="0" y="0" width="240" height="150" fill="#9fb3c9"/>
+      <circle cx="40" cy="38" r="9" fill="#fff"/>
+      <circle cx="200" cy="30" r="8" fill="#fff"/>
+      <circle cx="180" cy="120" r="9" fill="#fff"/>
+    </g>
+    <circle cx="120" cy="78" r="44" fill="#c8423a"/>
+    <circle cx="120" cy="78" r="44" fill="none" stroke="#9fb3c9" stroke-width="12" stroke-opacity="0.75" filter="url(#soft)"/>
+  </svg>
+  <figcaption>Every pixel spreads by its own radius: the blurred background bleeds
+  over the sharp subject, the halo of fake depth of field.</figcaption>
+</figure>
+<figure>
+  <svg viewBox="0 0 240 150" role="img" aria-labelledby="clean-t">
+    <title id="clean-t">Diagram: the same scene with the sharp subject's edge left clean.</title>
+    <rect width="240" height="150" fill="#d9e3ee"/>
+    <g filter="url(#soft)">
+      <rect x="0" y="0" width="240" height="150" fill="#9fb3c9"/>
+      <circle cx="40" cy="38" r="9" fill="#fff"/>
+      <circle cx="200" cy="30" r="8" fill="#fff"/>
+      <circle cx="180" cy="120" r="9" fill="#fff"/>
+    </g>
+    <circle cx="120" cy="78" r="44" fill="#c8423a"/>
+  </svg>
+  <figcaption>Depth precedence: the background stays behind the subject, and the
+  subject's edge stays clean.</figcaption>
+</figure>
+</div>
+<p class="note">Drawings to show the idea, not renders of the filter.</p>
+
+<dl class="steps">
+  <dt>Focus depth</dt>
+  <dd>Blur grows with the distance in depth from it, in front and behind.</dd>
+  <dt>Depth precedence</dt>
+  <dd>Near things cover far things. A blurred background must not bleed
+  over a sharp subject in front of it, while a blurred foreground spreads
+  over what is behind it.</dd>
+  <dt>Filling behind</dt>
+  <dd>The edge of a blurred near object is partly transparent, so what lies
+  behind it must be there to show.</dd>
+  <dt>Bokeh shapes</dt>
+  <dd>Circle, polygon and ring, with a highlight boost for bright points.</dd>
+</dl>
+
+<figure class="slices">
+<svg viewBox="0 0 560 224" role="img" aria-labelledby="sl-t sl-d">
+  <title id="sl-t">The image cut into depth slices</title>
+  <desc id="sl-d">Slices from far to near, each blurred with its own radius and laid over what is behind it.</desc>
+  <g class="slice" transform="translate(20 28)">
+    <polygon points="0,30 90,0 90,130 0,160" class="s far"/>
+  </g>
+  <g class="slice" transform="translate(130 28)">
+    <polygon points="0,30 90,0 90,130 0,160" class="s mid1"/>
+  </g>
+  <g class="slice" transform="translate(240 28)">
+    <polygon points="0,30 90,0 90,130 0,160" class="s focus"/>
+  </g>
+  <g class="slice" transform="translate(350 28)">
+    <polygon points="0,30 90,0 90,130 0,160" class="s mid2"/>
+  </g>
+  <g class="slice" transform="translate(460 28)">
+    <polygon points="0,30 90,0 90,130 0,160" class="s near"/>
+  </g>
+  <text x="65" y="16" class="t" text-anchor="middle">far</text>
+  <text x="285" y="16" class="t" text-anchor="middle">in focus</text>
+  <text x="505" y="16" class="t" text-anchor="middle">near</text>
+  <line x1="40" y1="216" x2="520" y2="216" class="arrow"/>
+  <polygon points="520,211 532,216 520,221" fill="#000066"/>
+  <text x="280" y="206" class="t small" text-anchor="middle">laid down from far to near, each slice over what is behind it</text>
+</svg>
+</figure>
+
+<p>Focus Blur gathered, for each output pixel, every neighbour whose blur
+disc reaches it, sorted into depth bins. Depth Blur computes the same
+result by slices: each pixel goes to one of a number of depth slices, and
+from far to near each slice is blurred with its own kernel, the holes
+that nearer slices left are filled from what is behind, and the slice is
+laid over what is behind it. The cost per pixel grows with the radius,
+not its square. The full account is in
+<a href="https://github.com/sandbranch/gegl-depth-blur/blob/main/docs/design.md">docs/design.md</a>.</p>
+
+<p>Measured on 24 megapixels (24 threads), after subtracting the time to
+load and save the file: about 1.6&nbsp;s at radius 20 and 4&nbsp;s at
+radius 60, the same as GEGL's own Lens Blur with a mask.</p>
+</section>
+
+<hr class="ruler" style="--focus: 40%">
+<section id="usage">
+<h2>Usage</h2>
+
+<ol class="howto">
+  <li>Put the depth map in the image as a layer: <b>white is near, black is
+  far</b> (the convention of most depth estimation tools; the filter has a
+  switch for the other way round). It can be painted by hand, made with a
+  gradient, or estimated from the photo by a depth estimation tool.</li>
+  <li>Select the photo layer and open <b>Filters &gt; Blur &gt; Depth Blur...</b></li>
+  <li>Pick the depth map layer as the <b>Aux Input</b>.</li>
+  <li>Set the <b>Focus depth</b> to the value of the depth map that should
+  be sharp, and the <b>Blur radius</b>.</li>
+</ol>
+
+<table class="settings">
+<thead><tr><th>Setting</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Focus depth</td><td>the depth map value that is in focus</td></tr>
+<tr><td>Sharp range</td><td>how far in front of and behind the focus everything stays sharp</td></tr>
+<tr><td>Blur radius</td><td>the blur for a depth difference of 1 (white against black)</td></tr>
+<tr><td>White is near</td><td>the depth map convention</td></tr>
+<tr><td>Bokeh shape</td><td>circle, polygon (blades, rotation) or ring (thickness)</td></tr>
+<tr><td>Highlights</td><td>how strongly bright points turn into discs of light, above the highlight threshold</td></tr>
+</tbody>
+</table>
+
+<p>Without a depth map every pixel counts as depth 0 (black), and the
+whole image is blurred by its distance from the focus depth.</p>
+
+<p class="note-box">GIMP merges this filter into the layer when you press
+OK, as it does with every filter that has an aux input (its own Lens Blur
+with a mask, Displace, Bump Map): GIMP cannot yet keep a reference to
+another layer in a non-destructive filter. Preview, split view and presets
+work as usual. Duplicate the layer first to keep the original.</p>
+</section>
+
+<hr class="ruler" style="--focus: 28%">
+<section id="download">
+<h2>Download</h2>
+
+<p class="status"><b>No public release yet.</b> A first release, 0.1.0,
+with a prebuilt Linux x86_64 package is prepared but not yet published.
+Until then, build it from source. Watch the
+<a href="https://github.com/sandbranch/gegl-depth-blur/releases">releases page</a>
+for the package.</p>
+
+<h3 id="install">Build and install</h3>
+
+<p>For the native GIMP 3 (not the Flatpak or Snap). Needs meson, ninja, a
+C compiler and the GEGL development files (<b>GEGL 0.4.62 or newer</b>); on
+Debian and Ubuntu:</p>
+
+<pre>sudo apt install gimp libgimp-3.0-dev meson ninja-build
+git clone https://github.com/sandbranch/gegl-depth-blur
+cd gegl-depth-blur</pre>
+
+<p>GIMP loads user operations of GEGL from
+<code>~/.local/share/gegl-0.4/plug-ins</code>:</p>
+
+<pre>meson setup build -Dmoduledir=$HOME/.local/share/gegl-0.4/plug-ins
+ninja -C build install</pre>
+
+<p>Restart GIMP after installing. The filter is under
+Filters &gt; Blur &gt; Depth Blur...</p>
+
+<h3 id="tests">Tests</h3>
+
+<p>All of them run without a window or network and print PASS or FAIL per
+case. <code>tests/check.sh</code> builds the operation and its checks
+twice, once as usual and once with AddressSanitizer and
+UndefinedBehaviorSanitizer: flat images stay flat for every bokeh shape,
+what is at the focus stays sharp, light is conserved, a sharp near subject
+gets no halo, NaN and infinite values do not spread, and the result is the
+same however GEGL splits the work into pieces and threads.
+<code>tests/run.sh</code> renders a synthetic scene with a known depth
+map, and <code>tests/gimp-test.sh</code> applies the filter inside GIMP
+with no window and checks that the result matches the gegl command line.
+They need <a href="https://github.com/sandbranch/gimp-devtools">gimp-devtools</a>
+next to the repository; the
+<a href="https://github.com/sandbranch/gegl-depth-blur#tests">README</a>
+has the details.</p>
+</section>
+
+<hr class="ruler" style="--focus: 16%">
+<section id="history">
+<h2>History and credits</h2>
+
+<dl class="changes">
+  <dt>2010</dt>
+  <dd><b>Focus Blur 3.2.6</b> for GIMP 2.4 to 2.6, by
+  <b>Kyoichiro Suda</b>: depth map, depth precedence, filling for what
+  blurring leaves short, brush and ring models, a shine effect. GPL 2 or
+  later. Its home page, with the author's own diagrams of depth precedence,
+  survives in the
+  <a href="https://web.archive.org/web/20100819194021/http://sudakyo.hp.infoseek.co.jp/gimp/fblur/focusblur_e.html">Wayback Machine</a>.</dd>
+  <dt>2019</dt>
+  <dd>Last kept building by JMoerman at
+  <a href="https://github.com/JMoerman/gimp-focusblur-plugin">github.com/JMoerman/gimp-focusblur-plugin</a>.
+  It never reached GIMP 3.</dd>
+  <dt>2026</dt>
+  <dd><b>Depth Blur</b>, a GEGL operation for GIMP 3. It follows Focus
+  Blur's model (focus depth, depth precedence, filling behind, bokeh
+  shapes, highlight boost); no code is taken from it, and the slicing
+  algorithm is new.</dd>
+</dl>
+
+<p>The names and meaning of the highlight threshold settings follow
+GEGL's <code>gegl:lens-blur</code> by Ell, so that they feel the same.</p>
+
+<p><b>License:</b> GPL version 3 or later, see
+<a href="https://github.com/sandbranch/gegl-depth-blur/blob/main/COPYING">COPYING</a>.
+Bug reports and ideas are welcome in the
+<a href="https://github.com/sandbranch/gegl-depth-blur/issues">issue tracker</a>.</p>
+</section>
+
+<hr class="ruler" style="--focus: 8%">
+<section id="references">
+<h2>References</h2>
+<ul>
+  <li><a href="https://web.archive.org/web/20081223001202/http://sudakyo.hp.infoseek.co.jp/gimp/fblur/focusblur4e.html">Focus Blur: Applying depth effect</a> (Kyoichiro Suda, archived)</li>
+  <li><a href="https://github.com/sandbranch/gegl-depth-blur/blob/main/docs/design.md">Depth Blur design notes</a></li>
+  <li><a href="https://docs.blender.org/manual/en/latest/compositing/types/filter/blur/defocus.html">Blender manual: Defocus node</a></li>
+  <li><a href="https://en.wikipedia.org/wiki/Bokeh">Bokeh</a> and <a href="https://en.wikipedia.org/wiki/Circle_of_confusion">Circle of confusion</a> on Wikipedia</li>
+</ul>
+</section>
+
+</main>
+
+<hr class="ruler" style="--focus: 50%">
+<footer>
+  <span class="left"><a href="https://github.com/sandbranch/gegl-depth-blur">sandbranch/gegl-depth-blur</a></span>
+  <span class="right"><address>sandbranch: GIMP 3 plug-ins and GEGL filters</address></span>
+</footer>
+
+</body>
+</html>

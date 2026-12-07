@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<!-- Source of og-depth-blur.png. Render with:
+google-chrome --headless=new --disable-gpu --hide-scrollbars --window-size=1200,630 --screenshot=og-depth-blur.png og-card.html -->
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1200px;height:630px;background:#ffdda4;color:#000066;font-family:Georgia,"DejaVu Serif",serif;overflow:hidden}
+.wrap{padding:56px 64px}
+h1{font-size:84px;margin:0 0 8px}
+p{font-size:34px;margin:0 0 34px;max-width:760px}
+.r{position:relative;height:22px;border:2px solid #000066;background:linear-gradient(to right,#000,#fff);margin:0 0 18px}
+.r i{position:absolute;left:50%;top:-2px;bottom:-2px;width:4px;background:#e8442c}
+.lab{display:flex;justify-content:space-between;font-size:26px}
+svg{position:absolute;right:64px;top:48px}
+</style></head><body><div class="wrap">
+<svg width="280" height="200" viewBox="0 0 300 220"><rect width="300" height="220" fill="#000066"/>
+<circle cx="62" cy="82" r="38" fill="#fff3dc" fill-opacity="0.82"/>
+<polygon fill="#ffd28a" fill-opacity="0.78" transform="translate(152 120) rotate(15)" points="40,0 20,34.64 -20,34.64 -40,0 -20,-34.64 20,-34.64"/>
+<circle cx="238" cy="72" r="34" fill="none" stroke="#bfe0ff" stroke-opacity="0.85" stroke-width="11"/></svg>
+<h1>Depth Blur</h1>
+<p style="font-size:40px;margin-bottom:20px">for GIMP 3</p>
+<p>Blur a photo the way a lens does, from a depth map.<br>Near things cover far things.</p>
+<svg style="position:static" width="1072" height="150" viewBox="0 0 520 70"><polyline points="0,0 230,66 290,66 520,6" fill="none" stroke="#e8442c" stroke-width="3"/></svg>
+<div class="r"><i></i></div>
+<div class="lab"><span>far</span><span>focus</span><span>near</span></div>
+</div></body></html>
