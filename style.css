@@ -174,3 +174,12 @@ table.settings td:first-child { white-space: nowrap; font-weight: bold; }
   dl.changes { grid-template-columns: 1fr; }
   pre { margin-left: 0; }
 }
+
+/* rendered results */
+.results { display: grid; gap: 0.6rem; margin: 0.8rem 0; }
+.results.four { grid-template-columns: repeat(4, 1fr); }
+.results.three { grid-template-columns: repeat(3, 1fr); }
+.results figure { margin: 0; }
+.results img { display: block; width: 100%; height: auto; border: 1px solid var(--ink); }
+.results figcaption { font-style: normal; font-size: 0.85rem; margin-top: 0.2rem; }
+@media (max-width: 640px) { .results.four, .results.three { grid-template-columns: 1fr 1fr; } }

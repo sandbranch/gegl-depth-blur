@@ -95,6 +95,24 @@ shape you place, without a depth map.</p>
 <p class="status"><b>Status:</b> first working version. It works on the
 command line and inside GIMP; the next steps are in the
 <a href="https://github.com/sandbranch/gegl-depth-blur/blob/main/PLAN.md">plan</a>.</p>
+
+<h3>Results</h3>
+<p>The test scene of <code>tests/run.sh</code>, rendered by the filter itself
+(a synthetic scene: no photo yet). Its depth map makes the green post nearest,
+the red ball in the middle and the grid far away.</p>
+<div class="results four">
+<figure><img src="img/scene.jpg" width="800" height="533" loading="lazy" alt="The sharp test scene: a green striped post, a red and white checked ball, a blue grid behind and a brown floor"><figcaption>The scene</figcaption></figure>
+<figure><img src="img/depth.jpg" width="800" height="533" loading="lazy" alt="Its depth map: the post white (near), the ball grey, the background black (far), the floor a gradient"><figcaption>Its depth map (white near)</figcaption></figure>
+<figure><img src="img/focus-near.jpg" width="800" height="533" loading="lazy" alt="Focus on the post: the post sharp, ball and grid blurred"><figcaption>Focus 0.95: the post</figcaption></figure>
+<figure><img src="img/focus-far.jpg" width="800" height="533" loading="lazy" alt="Focus far: the grid sharp, the post blurred and spread over what is behind it"><figcaption>Focus 0.1: the grid; the near post blurs over it</figcaption></figure>
+</div>
+<div class="results three">
+<figure><img src="img/highlights.jpg" width="800" height="533" loading="lazy" alt="Out-of-focus points of light as round discs"><figcaption>Highlights, circle</figcaption></figure>
+<figure><img src="img/hexagon.jpg" width="800" height="533" loading="lazy" alt="The same points of light as hexagons"><figcaption>6 blades, rotated 15&deg;</figcaption></figure>
+<figure><img src="img/ring.jpg" width="800" height="533" loading="lazy" alt="The same points of light as rings, as from a mirror lens"><figcaption>Ring (mirror lens)</figcaption></figure>
+</div>
+<p class="note">Radius 20; the second row with highlight factor 0.6 and focus on the ball.
+Made by <code>tests/run.sh</code> with the gegl command line.</p>
 </section>
 
 <hr class="ruler" style="--focus: 74%">
