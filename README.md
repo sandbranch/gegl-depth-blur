@@ -95,6 +95,11 @@ does the same with GEGL's Python bindings.
 - `tests/run.sh` runs `check.sh`, then renders a synthetic scene with a
   known depth map (`tests/make-scene.py`) with a set of settings into
   `tests/output/`, using the operation in `build/`, to look at.
+- `tests/photo.sh` renders the same way a real photo, a CC0 night view
+  down Unter den Linden in Berlin (`tests/images/fetch.py` downloads it),
+  with a simple depth map painted for it (`tests/photo-depth.py`: a
+  radial gradient around the vanishing point, black far, white near):
+  focus near and far and the bokeh shapes, for the project page.
 - `tests/gimp-test.sh` applies the operation from `build/` inside GIMP
   (the native GIMP, no window, with a fresh profile in `tests/output/`, so
   nothing is installed and your GIMP settings are not touched) with the
@@ -104,3 +109,7 @@ does the same with GEGL's Python bindings.
 ## License
 
 GPL version 3 or later, see COPYING.
+
+The photo of `tests/photo.sh` is
+[Straße unter den Linden Berlin at night with Christmas illumination](https://commons.wikimedia.org/wiki/File:Stra%C3%9Fe_unter_den_Linden_Berlin_at_night_with_Christmas_illumination_2023-12-17_06.jpg)
+by Leonhard Lenz, CC0, from Wikimedia Commons.

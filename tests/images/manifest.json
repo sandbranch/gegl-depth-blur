@@ -1,0 +1,11 @@
+[
+ {
+  "file": "unter-den-linden-night.jpg",
+  "title": "File:Straße unter den Linden Berlin at night with Christmas illumination 2023-12-17 06.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Stra%C3%9Fe_unter_den_Linden_Berlin_at_night_with_Christmas_illumination_2023-12-17_06.jpg",
+  "license": "CC0",
+  "author": "Leonhard Lenz",
+  "size": "8384x5612",
+  "used_for": "tests/photo.sh: a straight avenue seen down its middle (one vanishing point), lights in the trees for bokeh"
+ }
+]
