@@ -97,22 +97,31 @@ command line and inside GIMP; the next steps are in the
 <a href="https://github.com/sandbranch/gegl-depth-blur/blob/main/PLAN.md">plan</a>.</p>
 
 <h3>Results</h3>
-<p>The test scene of <code>tests/run.sh</code>, rendered by the filter itself
-(a synthetic scene: no photo yet). Its depth map makes the green post nearest,
-the red ball in the middle and the grid far away.</p>
+<p>A real photo, rendered by the filter itself: a night view down Unter den
+Linden in Berlin. A photo has no depth map of its own, so this one is painted
+for it the way a GIMP user would, honestly simple: a radial gradient around the
+vanishing point, black (far) there and white (near) towards the edges. On a
+straight avenue seen down its middle that is close to the truth for the
+ground, the rows of trees and the houses; the sky, the people and the tree
+trunks simply get the depth of the street around them.</p>
 <div class="results four">
-<figure><img src="img/scene.jpg" width="800" height="533" loading="lazy" alt="The sharp test scene: a green striped post, a red and white checked ball, a blue grid behind and a brown floor"><figcaption>The scene</figcaption></figure>
-<figure><img src="img/depth.jpg" width="800" height="533" loading="lazy" alt="Its depth map: the post white (near), the ball grey, the background black (far), the floor a gradient"><figcaption>Its depth map (white near)</figcaption></figure>
-<figure><img src="img/focus-near.jpg" width="800" height="533" loading="lazy" alt="Focus on the post: the post sharp, ball and grid blurred"><figcaption>Focus 0.95: the post</figcaption></figure>
-<figure><img src="img/focus-far.jpg" width="800" height="533" loading="lazy" alt="Focus far: the grid sharp, the post blurred and spread over what is behind it"><figcaption>Focus 0.1: the grid; the near post blurs over it</figcaption></figure>
+<figure><img src="img/scene.jpg" width="800" height="535" loading="lazy" alt="The sharp photo: a wide avenue at night lined with bare trees full of small lights, houses on both sides, two people walking in the foreground"><figcaption>The photo</figcaption></figure>
+<figure><img src="img/depth.jpg" width="800" height="535" loading="lazy" alt="Its painted depth map: black at the vanishing point in the middle of the avenue, growing lighter towards the edges, white in the corners"><figcaption>Its depth map, painted (white near)</figcaption></figure>
+<figure><img src="img/focus-near.jpg" width="800" height="535" loading="lazy" alt="Focus near: the nearest trees, the paving and the people sharp, the far avenue and its lights blurred"><figcaption>Focus 0.8: the near trees and people</figcaption></figure>
+<figure><img src="img/focus-far.jpg" width="800" height="535" loading="lazy" alt="Focus far: the end of the avenue sharp, the near trees, people and ground blurred"><figcaption>Focus 0.1: the far end of the avenue</figcaption></figure>
 </div>
 <div class="results three">
-<figure><img src="img/highlights.jpg" width="800" height="533" loading="lazy" alt="Out-of-focus points of light as round discs"><figcaption>Highlights, circle</figcaption></figure>
-<figure><img src="img/hexagon.jpg" width="800" height="533" loading="lazy" alt="The same points of light as hexagons"><figcaption>6 blades, rotated 15&deg;</figcaption></figure>
-<figure><img src="img/ring.jpg" width="800" height="533" loading="lazy" alt="The same points of light as rings, as from a mirror lens"><figcaption>Ring (mirror lens)</figcaption></figure>
+<figure><img src="img/highlights.jpg" width="800" height="535" loading="lazy" alt="The lights in the far trees as round discs"><figcaption>Highlights, circle</figcaption></figure>
+<figure><img src="img/hexagon.jpg" width="800" height="535" loading="lazy" alt="The same lights as hexagons"><figcaption>6 blades, rotated 15&deg;</figcaption></figure>
+<figure><img src="img/ring.jpg" width="800" height="535" loading="lazy" alt="The same lights as rings, as from a mirror lens"><figcaption>Ring (mirror lens)</figcaption></figure>
 </div>
-<p class="note">Radius 20; the second row with highlight factor 0.6 and focus on the ball.
-Made by <code>tests/run.sh</code> with the gegl command line.</p>
+<p class="note">Radius 20; the second row with highlight factor 0.6 and focus near.
+Made by <a href="https://github.com/sandbranch/gegl-depth-blur/blob/main/tests/photo.sh">tests/photo.sh</a>
+with the gegl command line; the depth map by
+<a href="https://github.com/sandbranch/gegl-depth-blur/blob/main/tests/photo-depth.py">tests/photo-depth.py</a>.
+Photo: <a href="https://commons.wikimedia.org/wiki/File:Stra%C3%9Fe_unter_den_Linden_Berlin_at_night_with_Christmas_illumination_2023-12-17_06.jpg">Stra&szlig;e unter den Linden Berlin at night with Christmas illumination</a>
+by Leonhard Lenz, Wikimedia Commons, CC0. <code>tests/run.sh</code> renders the
+same settings on a synthetic scene with an exact depth map.</p>
 </section>
 
 <hr class="ruler" style="--focus: 74%">
