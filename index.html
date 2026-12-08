@@ -66,7 +66,7 @@
     <li><a href="#usage">Usage</a></li>
     <li><a href="#download">Download</a>
       <ul>
-        <li><a href="#install">Build and install</a></li>
+        <li><a href="#install">Build from source</a></li>
         <li><a href="#tests">Tests</a></li>
       </ul>
     </li>
@@ -309,13 +309,22 @@ work as usual. Duplicate the layer first to keep the original.</p>
 <section id="download">
 <h2>Download</h2>
 
-<p class="status"><b>No public release yet.</b> A first release, 0.1.0,
-with a prebuilt Linux x86_64 package is prepared but not yet published.
-Until then, build it from source. Watch the
-<a href="https://github.com/sandbranch/gegl-depth-blur/releases">releases page</a>
-for the package.</p>
+<p>Release 0.1.0:
+<a href="https://github.com/sandbranch/gegl-depth-blur/releases/download/v0.1.0/gegl-depth-blur-0.1.0-linux-x86_64.tar.gz"><code>gegl-depth-blur-0.1.0-linux-x86_64.tar.gz</code></a>
+(<a href="https://github.com/sandbranch/gegl-depth-blur/releases/download/v0.1.0/SHA256SUMS">SHA256SUMS</a>,
+<a href="https://github.com/sandbranch/gegl-depth-blur/releases/tag/v0.1.0">release notes</a>).
+Extract it into your home folder and restart GIMP:</p>
 
-<h3 id="install">Build and install</h3>
+<pre>tar -xzf gegl-depth-blur-0.1.0-linux-x86_64.tar.gz -C ~</pre>
+
+<p>That puts the filter in <code>~/.local/share/gegl-0.4/plug-ins/gegl-depth-blur/</code>;
+<code>INSTALL.txt</code> there says how to uninstall.</p>
+
+<p class="status">Built on Ubuntu 26.04.1 LTS (x86_64) against GIMP 3.2.8
+and GEGL 0.4.72, for the native GIMP (not the Flatpak or Snap), and checked
+only there. On other systems, build from source.</p>
+
+<h3 id="install">Build from source</h3>
 
 <p>For the native GIMP 3 (not the Flatpak or Snap). Needs meson, ninja, a
 C compiler and the GEGL development files (<b>GEGL 0.4.62 or newer</b>); on
