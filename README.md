@@ -44,6 +44,18 @@ Displace, Bump Map): GIMP cannot yet keep a reference to another layer in
 a non-destructive filter. Preview, split view and presets work as usual.
 Duplicate the layer first to keep the original.
 
+## Download
+
+[Release 0.1.0](https://github.com/sandbranch/gegl-depth-blur/releases/tag/v0.1.0) has a build for Linux
+x86_64, [`gegl-depth-blur-0.1.0-linux-x86_64.tar.gz`](https://github.com/sandbranch/gegl-depth-blur/releases/download/v0.1.0/gegl-depth-blur-0.1.0-linux-x86_64.tar.gz).
+Extract it into your home folder and restart GIMP:
+
+    tar -xzf gegl-depth-blur-0.1.0-linux-x86_64.tar.gz -C ~
+
+It was built on Ubuntu 26.04.1 LTS (x86_64) against GIMP 3.2.8 and GEGL
+0.4.72, for the native GIMP (not the Flatpak or Snap), and checked only
+there. On other systems, or to build it yourself, build from source as below.
+
 ## Building and installing
 
 For the native GIMP 3. Needs meson, ninja, a C compiler and the GEGL
