@@ -88,7 +88,7 @@ hr.ruler::before {
   margin: 0.2rem 0 1rem 1.4rem;
 }
 .bokeh-plate svg { display: block; width: 100%; height: auto; border: 1px solid var(--ink); }
-.plate-label { fill: #ffdda4; font: 12px var(--mono); text-anchor: middle; }
+.plate-label { fill: #ffdda4; font: 13px var(--serif); text-anchor: middle; }
 figcaption, .note { font-size: 0.88rem; font-style: italic; }
 
 h1 {
@@ -153,7 +153,7 @@ dl.steps, dl.changes { margin: 1rem 0; }
 dl.steps dt, dl.changes dt { font-weight: bold; }
 dl.steps dd, dl.changes dd { margin: 0 0 0.6rem 1.6rem; }
 dl.changes { display: grid; grid-template-columns: 4rem 1fr; gap: 0.3rem 0.8rem; }
-dl.changes dt { font-family: var(--mono); font-size: 0.95rem; padding-top: 0.15rem; }
+dl.changes dt { font-size: 1rem; padding-top: 0.15rem; }
 dl.changes dd { margin: 0 0 0.5rem; }
 
 ol.howto li { margin-bottom: 0.4rem; }
